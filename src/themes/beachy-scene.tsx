@@ -25,8 +25,9 @@ export const BeachyScene = () => (
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
     >
+        {/* The sun goes down behind the sea as the guesses run out. */}
         <svg
-            className="absolute right-[-2rem] top-[12%] w-40 opacity-80 sm:right-6 sm:w-48"
+            className="scene-sink-with-spent absolute right-[-2rem] top-[12%] w-40 opacity-80 sm:right-6 sm:w-48"
             viewBox="0 0 200 200"
         >
             <circle cx="100" cy="100" r="96" fill="#f7c990" opacity="0.04" />
@@ -44,6 +45,7 @@ export const BeachyScene = () => (
                 strokeLinecap="round"
             />
         </svg>
+        <div className="scene-show-with-spent absolute inset-0 bg-gradient-to-b from-transparent from-20% via-[#f59e5b]/35 via-[52%] to-transparent to-75%" />
         <svg
             className="absolute inset-x-0 bottom-0 h-[48%] w-full"
             viewBox="0 0 1440 400"

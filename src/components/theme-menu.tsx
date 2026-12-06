@@ -45,6 +45,15 @@ export const ThemeMenu = ({
                 }
             }}
             onKeyDown={(event) => {
+                // A closed menu keeps focus on its button. Let all other keys
+                // go to the game, so the player can type after a theme change.
+                if (
+                    !isOpen &&
+                    !['Enter', ' ', 'ArrowDown', 'ArrowUp', 'Escape'].includes(
+                        event.key,
+                    )
+                )
+                    return
                 event.stopPropagation()
 
                 if (event.key === 'Escape') {
@@ -181,9 +190,10 @@ export const ThemeMenu = ({
                                     }}
                                     className={`flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-xs font-medium text-game-text hover:bg-game-tile/60 focus-visible:bg-game-tile/60 focus-visible:outline-none ${option.id === theme.id ? 'bg-game-tile/30' : ''}`}
                                 >
+                                    {/* The chip shows the theme's own backdrop. */}
                                     <span
                                         aria-hidden="true"
-                                        className="flex w-7 shrink-0 justify-center gap-0.5 text-lg"
+                                        className={`flex h-8 w-8 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-md border border-game-line/50 text-base ${(option.id === 'seasonal' ? getSeasonalTheme() : option).rootClassName ?? ''}`}
                                     >
                                         {option.emoji ?? (
                                             <>

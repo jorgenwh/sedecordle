@@ -11,7 +11,8 @@ export const Ambient = ({
     duration = [10, 20],
 }: {
     count: number
-    motion: 'fall' | 'rise' | 'float'
+    // 'drop' falls straight down without the sway and spin of 'fall'.
+    motion: 'fall' | 'rise' | 'float' | 'drop'
     colors: string[]
     shape?: 'dot' | 'glow' | 'bubble' | 'petal' | 'confetti'
     // Text characters to render instead of a CSS shape.

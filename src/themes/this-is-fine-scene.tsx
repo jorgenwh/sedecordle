@@ -103,9 +103,13 @@ export const ThisIsFineScene = () => (
                 FINE.
             </text>
         </svg>
+        {/* The room gets hotter and the fire climbs as the guesses run out. */}
+        <div className="scene-show-with-spent absolute inset-0 bg-gradient-to-t from-[#d9541e]/60 via-[#b8481c]/20 to-transparent" />
         <div className="fire-glow absolute inset-0">
-            <Flames className="absolute -left-14 bottom-8 w-48 sm:-left-5 sm:w-60" />
-            <Flames className="absolute -right-14 bottom-10 w-52 -scale-x-100 sm:-right-2 sm:w-64" />
+            <div className="scene-grow-with-spent absolute inset-0">
+                <Flames className="absolute -left-14 bottom-8 w-48 sm:-left-5 sm:w-60" />
+                <Flames className="absolute -right-14 bottom-10 w-52 -scale-x-100 sm:-right-2 sm:w-64" />
+            </div>
             <Flames className="absolute -right-12 top-[17%] w-32 opacity-30 sm:w-40" />
         </div>
         <svg

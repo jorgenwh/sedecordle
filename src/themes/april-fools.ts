@@ -13,4 +13,8 @@ export const aprilFoolsTheme: Theme = {
         'theme-board bg-game-surface/90 border border-game-line/40 shadow-sm',
     bottomPanelClassName: `${classicTheme.bottomPanelClassName} theme-panel`,
     emptyCellClassName: 'bg-game-canvas/80 border-game-line/80',
+    celebration: {
+        glyphs: ['?', '!', '¿', '~'],
+        colors: ['#5eead4', '#fde68a', '#f9a8d4', '#c4b5fd'],
+    },
 }

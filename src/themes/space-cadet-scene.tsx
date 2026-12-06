@@ -263,7 +263,7 @@ export const SpaceCadetScene = () => (
             </svg>
         </div>
         <svg
-            className="scene-vignette-left absolute -left-5 bottom-5 w-60 sm:bottom-8 sm:left-5 sm:w-80"
+            className="scene-vignette-left absolute -left-5 bottom-5 w-60 overflow-visible sm:bottom-8 sm:left-5 sm:w-80"
             viewBox="0 0 360 330"
         >
             <path d="M0 278q131-76 360-12v64H0Z" fill="#283d58" />
@@ -278,41 +278,44 @@ export const SpaceCadetScene = () => (
                 <ellipse cx="289" cy="285" rx="20" ry="6" />
                 <ellipse cx="261" cy="319" rx="44" ry="8" />
             </g>
-            <g transform="translate(62 28) rotate(-12 70 120)">
-                <path d="M55 210q-18 42 16 79 28-48 13-79" fill="#bd784f" />
-                <path d="M64 211q-6 28 8 48 13-31 5-48" fill="#eac287" />
-                <path
-                    d="M39 144q-28 10-32 60l32-15m57-45q31 11 37 60l-35-15"
-                    fill="#bd7973"
-                    stroke="#342c40"
-                    strokeWidth="3"
-                />
-                <path
-                    d="M37 186V92q4-60 32-76 33 21 35 76v94Z"
-                    fill="#c9c8bc"
-                    stroke="#5c6c88"
-                    strokeWidth="3"
-                />
-                <path
-                    d="M38 89q32 13 65 0Q95 39 69 16 43 37 38 89"
-                    fill="#b77875"
-                />
-                <circle
-                    cx="70"
-                    cy="123"
-                    r="22"
-                    fill="#233650"
-                    stroke="#d6b98a"
-                    strokeWidth="6"
-                />
-                <path
-                    d="M57 117q9-12 23-6"
-                    fill="none"
-                    stroke="#81b6ce"
-                    strokeWidth="3"
-                />
-                <path d="M39 179h64v18H39Z" fill="#7485a1" />
-                <path d="M48 158h43" stroke="#a0a8af" strokeWidth="3" />
+            {/* The rocket climbs as boards are solved. */}
+            <g className="scene-liftoff">
+                <g transform="translate(62 28) rotate(-12 70 120)">
+                    <path d="M55 210q-18 42 16 79 28-48 13-79" fill="#bd784f" />
+                    <path d="M64 211q-6 28 8 48 13-31 5-48" fill="#eac287" />
+                    <path
+                        d="M39 144q-28 10-32 60l32-15m57-45q31 11 37 60l-35-15"
+                        fill="#bd7973"
+                        stroke="#342c40"
+                        strokeWidth="3"
+                    />
+                    <path
+                        d="M37 186V92q4-60 32-76 33 21 35 76v94Z"
+                        fill="#c9c8bc"
+                        stroke="#5c6c88"
+                        strokeWidth="3"
+                    />
+                    <path
+                        d="M38 89q32 13 65 0Q95 39 69 16 43 37 38 89"
+                        fill="#b77875"
+                    />
+                    <circle
+                        cx="70"
+                        cy="123"
+                        r="22"
+                        fill="#233650"
+                        stroke="#d6b98a"
+                        strokeWidth="6"
+                    />
+                    <path
+                        d="M57 117q9-12 23-6"
+                        fill="none"
+                        stroke="#81b6ce"
+                        strokeWidth="3"
+                    />
+                    <path d="M39 179h64v18H39Z" fill="#7485a1" />
+                    <path d="M48 158h43" stroke="#a0a8af" strokeWidth="3" />
+                </g>
             </g>
             <path
                 d="M246 204v74m0-70 59 5v35l-59-7"

@@ -12,11 +12,24 @@ import { christmasTheme } from './christmas'
 import { valentinesTheme } from './valentines'
 import { aprilFoolsTheme } from './april-fools'
 import { easterTheme } from './easter'
+import { deepSeaTheme } from './deep-sea'
+import { arcadeTheme } from './arcade'
+import { terminalTheme } from './terminal'
+import { paperTheme } from './paper'
 import type { Theme } from './types'
 
 export const themeGroups: { label?: string; themes: Theme[] }[] = [
     {
-        themes: [classicTheme, seasonalTheme, spaceCadetTheme, thisIsFineTheme],
+        themes: [
+            classicTheme,
+            paperTheme,
+            seasonalTheme,
+            spaceCadetTheme,
+            thisIsFineTheme,
+            deepSeaTheme,
+            arcadeTheme,
+            terminalTheme,
+        ],
     },
     {
         label: 'Seasonal',
