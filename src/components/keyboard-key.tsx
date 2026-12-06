@@ -19,7 +19,7 @@ const KeyboardKey = ({
     // Get the color for each board section
     const getBoardSectionColor = (boardIndex: number): string => {
         if (!boardStatus) {
-            return 'bg-game-tile'
+            return 'bg-game-key'
         }
 
         const boardIsSolved = solvedBoards.has(boardIndex)
@@ -35,7 +35,7 @@ const KeyboardKey = ({
                     return 'bg-game-absent'
                 }
             } else {
-                return 'bg-game-tile'
+                return 'bg-game-key'
             }
         } else {
             if (boardStatus) {
@@ -48,7 +48,7 @@ const KeyboardKey = ({
                     return 'bg-game-absent'
                 }
             } else {
-                return 'bg-game-tile'
+                return 'bg-game-key'
             }
         }
     }
@@ -61,10 +61,10 @@ const KeyboardKey = ({
                 aria-label={keyValue === 'BACKSPACE' ? 'Backspace' : 'Enter'}
                 className={`
                     min-w-0 flex-[1.5] h-12 sm:h-14 rounded-lg font-bold text-[10px] sm:text-xs
-                    bg-game-tile hover:bg-game-line border border-game-line
-                    transition-colors duration-150 active:bg-game-canvas
+                    bg-game-key hover:brightness-110 border border-game-line
+                    transition-[filter] duration-150 active:brightness-90
                     flex items-center justify-center
-                    ${keyValue === 'ENTER' ? 'text-game-accent' : 'text-game-text'}
+                    ${keyValue === 'ENTER' ? 'text-game-accent' : 'text-game-key-text'}
                 `}
             >
                 {displayValue}
@@ -101,7 +101,7 @@ const KeyboardKey = ({
 
             {/* Keep the label crisp against every board status color. */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span className="text-white font-bold text-base sm:text-lg leading-none">
+                <span className="game-key-label text-game-key-text font-bold text-base sm:text-lg leading-none">
                     {displayValue}
                 </span>
             </div>

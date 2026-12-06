@@ -20,4 +20,7 @@ export interface Theme {
     bottomPanelClassName?: string
     // Background for the keyboard container (replaces `bg-black`).
     keyboardClassName?: string
+    // Particles thrown from a board when it is solved: text glyphs, or
+    // confetti in the given colours. Falls back to green and yellow confetti.
+    celebration?: { glyphs?: string[]; colors?: string[] }
 }

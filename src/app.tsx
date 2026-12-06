@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties, type ReactNode } from 'react'
 import LoadingScreen from './components/loading-screen'
 import GameBoard from './components/game-board'
 import Keyboard from './components/keyboard'
@@ -9,14 +9,18 @@ import { GameStats } from './components/game-stats'
 import { ScreenFlash } from './components/screen-flash'
 import { NewGameModal } from './components/new-game-modal'
 import { ThemeMenu } from './components/theme-menu'
+import { HowToPlayModal } from './components/how-to-play-modal'
+import { SolveBurst } from './components/solve-burst'
 import { useGame } from './hooks/use-game'
 import { useKeyboardHandler } from './hooks/use-keyboard-handler'
 import { themes, getSeasonalTheme, type Theme } from './themes'
 
 const themeStorageKey = 'superwordle:theme:v1'
+const helpStorageKey = 'superwordle:how-to-play:v1'
 
 export function App() {
     const [mode, setMode] = useState<'daily' | 'free-play' | null>(null)
+    const [showHelp, setShowHelp] = useState(false)
     const [selectedTheme, setSelectedTheme] = useState(() => {
         try {
             const savedId = localStorage.getItem(themeStorageKey)
@@ -73,6 +77,27 @@ export function App() {
         }
     }
 
+    // New players get the rules the first time they start a game.
+    const startGame = (nextMode: 'daily' | 'free-play') => {
+        setMode(nextMode)
+        try {
+            if (!localStorage.getItem(helpStorageKey)) setShowHelp(true)
+        } catch {
+            // Storage is blocked, so do not show the rules on each start.
+        }
+    }
+
+    const closeHelp = () => {
+        setShowHelp(false)
+        try {
+            localStorage.setItem(helpStorageKey, '1')
+        } catch {
+            // The rules stay available from the help button.
+        }
+    }
+
+    const helpModal = showHelp && <HowToPlayModal onClose={closeHelp} />
+
     if (mode)
         return (
             <Game
@@ -81,6 +106,8 @@ export function App() {
                 selectedTheme={selectedTheme}
                 onThemeChange={changeTheme}
                 onBackToMenu={() => setMode(null)}
+                onShowHelp={() => setShowHelp(true)}
+                helpModal={helpModal}
             />
         )
 
@@ -107,8 +134,8 @@ export function App() {
                 </header>
                 <div className="grid grid-cols-2 gap-3 sm:gap-6">
                     <button
-                        onClick={() => setMode('daily')}
-                        className="flex min-h-60 sm:min-h-64 flex-col items-center justify-center rounded-2xl border border-game-line bg-game-surface/80 p-4 sm:p-8 transition-colors hover:border-game-present hover:bg-game-surface"
+                        onClick={() => startGame('daily')}
+                        className="flex min-h-52 sm:min-h-64 flex-col items-center justify-center rounded-2xl border border-game-line bg-game-surface/80 p-4 sm:p-8 transition-colors hover:border-game-present hover:bg-game-surface"
                     >
                         <svg
                             aria-hidden="true"
@@ -126,10 +153,13 @@ export function App() {
                         <span className="text-2xl sm:text-3xl font-semibold tracking-tight">
                             Daily
                         </span>
+                        <span className="mt-2 text-center text-xs text-game-muted sm:text-sm">
+                            One puzzle each day, the same for all players
+                        </span>
                     </button>
                     <button
-                        onClick={() => setMode('free-play')}
-                        className="flex min-h-60 sm:min-h-64 flex-col items-center justify-center rounded-2xl border border-game-line bg-game-surface/80 p-4 sm:p-8 transition-colors hover:border-game-correct hover:bg-game-surface"
+                        onClick={() => startGame('free-play')}
+                        className="flex min-h-52 sm:min-h-64 flex-col items-center justify-center rounded-2xl border border-game-line bg-game-surface/80 p-4 sm:p-8 transition-colors hover:border-game-correct hover:bg-game-surface"
                     >
                         <svg
                             aria-hidden="true"
@@ -146,16 +176,44 @@ export function App() {
                         <span className="text-2xl sm:text-3xl font-semibold tracking-tight">
                             Free play
                         </span>
+                        <span className="mt-2 text-center text-xs text-game-muted sm:text-sm">
+                            Unlimited games with a leaderboard
+                        </span>
                     </button>
                 </div>
                 <p className="mx-auto mt-6 max-w-xl text-center text-sm text-game-muted">
-                    Each guess counts for all 16 boards. Try a new daily puzzle
-                    or enjoy unlimited free play.
+                    Each guess counts for all 16 boards. Green letters are in
+                    the correct place, yellow letters are in a different place.
                 </p>
+                <button
+                    type="button"
+                    onClick={() => setShowHelp(true)}
+                    className="mx-auto mt-5 flex h-11 items-center gap-2 rounded-lg border border-game-line px-4 text-sm font-medium text-game-text transition-colors hover:bg-game-tile"
+                >
+                    <HelpIcon />
+                    How to play
+                </button>
             </div>
+            {helpModal}
         </main>
     )
 }
+
+const HelpIcon = () => (
+    <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4"
+    >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3M12 17h.01" />
+    </svg>
+)
 
 const Game = ({
     mode,
@@ -163,21 +221,28 @@ const Game = ({
     selectedTheme,
     onThemeChange,
     onBackToMenu,
+    onShowHelp,
+    helpModal,
 }: {
     mode: 'free-play' | 'daily'
     theme: Theme
     selectedTheme: Theme
     onThemeChange: (theme: Theme) => void
     onBackToMenu: () => void
+    onShowHelp: () => void
+    helpModal: ReactNode
 }) => {
     const [showNewGame, setShowNewGame] = useState(false)
     const [showLeaderboard, setShowLeaderboard] = useState(false)
     const [showSaveScore, setShowSaveScore] = useState(false)
     const [hasPromptedSave, setHasPromptedSave] = useState(false)
+    const [hasSavedScore, setHasSavedScore] = useState(false)
     const [isSaveBusy, setIsSaveBusy] = useState(false)
+    const isHelpOpen = Boolean(helpModal)
     const {
         isLoading,
         restoredCompletedGame,
+        dailyDate,
         gameState,
         usedLetters,
         letterBoardStatus,
@@ -217,6 +282,7 @@ const Game = ({
         setShowSaveScore(false)
         await initializeGame()
         setHasPromptedSave(false)
+        setHasSavedScore(false)
     }
 
     const handleKeyPress = useKeyboardHandler(
@@ -224,8 +290,12 @@ const Game = ({
         submitGuess,
         deleteLastLetter,
         addLetter,
-        !isLoading && !showNewGame && !showLeaderboard && !showSaveScore,
-        mode === 'free-play' && !isLoading && !isSaveBusy
+        !isLoading &&
+            !showNewGame &&
+            !showLeaderboard &&
+            !showSaveScore &&
+            !isHelpOpen,
+        mode === 'free-play' && !isLoading && !isSaveBusy && !isHelpOpen
             ? startNewGame
             : undefined,
     )
@@ -242,7 +312,12 @@ const Game = ({
     }
 
     if (isLoading) {
-        return <LoadingScreen theme={theme} />
+        return (
+            <>
+                <LoadingScreen theme={theme} />
+                {helpModal}
+            </>
+        )
     }
 
     const Scene = theme.Scene
@@ -253,6 +328,13 @@ const Game = ({
     return (
         <div
             className={`h-dvh text-game-text flex flex-col overflow-hidden relative ${rootClass}`}
+            style={
+                {
+                    // Scenes use these to react to the game: both go from 0 to 1.
+                    '--solved': gameState.solvedBoards.size / 16,
+                    '--spent': gameState.guesses.length / 21,
+                } as CSSProperties
+            }
         >
             {Scene && <Scene />}
             <main className="game-scroll flex-1 overflow-y-auto px-3 pt-7 pb-80 sm:px-6 sm:pt-10 relative">
@@ -281,7 +363,22 @@ const Game = ({
                             </span>
                         </button>
                     </h1>
-                    <div className="col-start-2 row-start-1 md:col-start-3">
+                    <div className="col-start-2 row-start-1 flex items-center gap-2 md:col-start-3">
+                        <button
+                            type="button"
+                            onClick={onShowHelp}
+                            onKeyDown={(event) => {
+                                // Letters still go to the game while this
+                                // button has focus.
+                                if (event.key === 'Enter' || event.key === ' ')
+                                    event.stopPropagation()
+                            }}
+                            aria-label="How to play"
+                            title="How to play"
+                            className="flex h-11 w-11 items-center justify-center rounded-lg border border-game-line/60 bg-game-surface text-game-text transition-colors hover:border-game-muted/50"
+                        >
+                            <HelpIcon />
+                        </button>
                         <ThemeMenu
                             theme={selectedTheme}
                             onChange={onThemeChange}
@@ -305,7 +402,14 @@ const Game = ({
                         </span>
                     </div>
                 </header>
-                <GameMessage message={message} />
+                <GameMessage
+                    message={message}
+                    onShowResult={
+                        gameState.gameStatus !== 'playing'
+                            ? () => setShowSaveScore(true)
+                            : undefined
+                    }
+                />
                 <GameBoard gameState={gameState} theme={theme} />
             </main>
             <div
@@ -336,16 +440,28 @@ const Game = ({
 
             <SaveScoreModal
                 mode={mode}
+                dailyDate={dailyDate}
+                canSave={
+                    mode === 'free-play' &&
+                    gameState.gameStatus === 'won' &&
+                    !hasSavedScore
+                }
                 isOpen={showSaveScore}
                 onClose={() => setShowSaveScore(false)}
                 onBusyChange={setIsSaveBusy}
                 onSaveSuccess={() => {
+                    setHasSavedScore(true)
                     setShowSaveScore(false)
                     setShowLeaderboard(true)
                 }}
                 gameState={gameState}
             />
 
+            <SolveBurst
+                theme={theme}
+                solvedBoards={gameState.solvedBoards}
+                guessCount={gameState.guesses.length}
+            />
             <ScreenFlash type={flashType} onComplete={clearFlash} />
             {showNewGame && (
                 <NewGameModal
@@ -353,6 +469,7 @@ const Game = ({
                     onConfirm={startNewGame}
                 />
             )}
+            {helpModal}
         </div>
     )
 }

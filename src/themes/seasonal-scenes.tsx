@@ -1008,11 +1008,18 @@ export const NewYearScene = () => (
                     strokeWidth="3"
                 />
                 <path
-                    d="M0-28V0l-5-24"
+                    d="M0 0l-5-24"
                     stroke="#d1bc8d"
                     strokeWidth="3"
                     strokeLinecap="round"
-                    fill="none"
+                />
+                {/* The minute hand reaches midnight on the last guess. */}
+                <path
+                    className="scene-countdown"
+                    d="M0-28V0"
+                    stroke="#d1bc8d"
+                    strokeWidth="3"
+                    strokeLinecap="round"
                 />
                 <circle r="3" fill="#d1bc8d" />
             </g>

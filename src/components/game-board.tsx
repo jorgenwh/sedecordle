@@ -14,12 +14,20 @@ const GameBoard = ({ gameState, theme }: GameBoardProps) => {
     const boardContainerClass =
         theme.boardContainerClassName ?? 'bg-black border border-gray-800'
 
-    const getCellColor = (
+    const cellClasses = {
+        correct: 'bg-game-correct-fill border-game-correct text-white',
+        present: 'bg-game-present-fill border-game-present text-white',
+        absent: 'bg-game-absent border-game-absent text-white',
+        typing: 'bg-game-tile/60 border-game-muted/70 text-game-text',
+        empty: `${emptyCellClass} text-game-text`,
+    }
+
+    const getCellState = (
         boardIndex: number,
         guessIndex: number,
         letterIndex: number,
-    ): string => {
-        if (guessIndex >= guesses.length) return emptyCellClass
+    ): keyof typeof cellClasses => {
+        if (guessIndex >= guesses.length) return 'empty'
 
         const guess = guesses[guessIndex]
         const target = targetWords[boardIndex]
@@ -51,10 +59,9 @@ const GameBoard = ({ gameState, theme }: GameBoardProps) => {
         }
 
         const color = guessColors[letterIndex]
-        if (color === 'green') return 'bg-game-correct-fill border-game-correct'
-        if (color === 'yellow')
-            return 'bg-game-present-fill border-game-present'
-        return 'bg-game-absent border-game-absent'
+        if (color === 'green') return 'correct'
+        if (color === 'yellow') return 'present'
+        return 'absent'
     }
 
     const renderBoard = (boardIndex: number) => {
@@ -67,6 +74,7 @@ const GameBoard = ({ gameState, theme }: GameBoardProps) => {
             <section
                 key={boardIndex}
                 aria-label={`Board ${boardIndex + 1}${isSolved ? ', solved' : ''}`}
+                data-board={boardIndex}
                 className="min-w-0"
             >
                 <div
@@ -92,7 +100,7 @@ const GameBoard = ({ gameState, theme }: GameBoardProps) => {
                         return (
                             <div
                                 key={rowIndex}
-                                className={`grid grid-cols-5 gap-1 transition-opacity duration-200 ${isSolved ? 'opacity-70' : ''} ${rowIndex < rowsToShow - 1 ? 'mb-1' : ''}`}
+                                className={`grid grid-cols-5 gap-1 transition-opacity duration-200 ${isSolved ? 'board-solved-row opacity-70' : ''} ${rowIndex < rowsToShow - 1 ? 'mb-1' : ''}`}
                             >
                                 {[...Array(5)].map((_, colIndex) => {
                                     const letter = isSolved
@@ -101,13 +109,24 @@ const GameBoard = ({ gameState, theme }: GameBoardProps) => {
                                           ? currentGuess[colIndex] || ''
                                           : guesses[rowIndex]?.[colIndex] || ''
 
+                                    const state = isSolved
+                                        ? 'correct'
+                                        : isCurrentRow && letter
+                                          ? 'typing'
+                                          : getCellState(
+                                                boardIndex,
+                                                rowIndex,
+                                                colIndex,
+                                            )
+
                                     return (
                                         <div
                                             key={colIndex}
+                                            data-state={state}
                                             className={`
-                                            min-w-0 ${isCurrentRow ? 'h-11' : 'h-8'} flex items-center justify-center
-                                            text-xl sm:text-[22px] leading-none font-bold text-white border rounded-md
-                                            ${isSolved ? 'bg-game-correct-fill border-game-correct' : isCurrentRow && letter ? 'bg-game-tile/60 border-game-muted/70' : getCellColor(boardIndex, rowIndex, colIndex)}
+                                            game-tile min-w-0 ${isCurrentRow ? 'h-10 sm:h-11' : 'h-7 sm:h-8'} flex items-center justify-center
+                                            text-lg sm:text-[22px] leading-none font-bold border rounded-md
+                                            ${cellClasses[state]}
                                         `}
                                         >
                                             {letter.toUpperCase()}

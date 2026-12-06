@@ -11,4 +11,8 @@ export const christmasTheme: Theme = {
     emoji: '🎄',
     rootClassName: 'christmas-background',
     Scene: ChristmasScene,
+    celebration: {
+        glyphs: ['★', '❄'],
+        colors: ['#f87171', '#4ade80', '#fde047'],
+    },
 }

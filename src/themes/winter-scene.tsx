@@ -1070,52 +1070,56 @@ export const WinterScene = ({ festive = false }: { festive?: boolean }) => (
                     viewBox="0 0 350 270"
                 >
                     <path
-                        d="M-20 22 370 135M144 69v35"
+                        d="M-20 22 370 135"
                         stroke="#8596a9"
                         strokeWidth="3"
                     />
-                    <path
-                        d="M118 104h55l14 91h-82Z"
-                        fill="#a94f49"
-                        stroke="#d08c78"
-                        strokeWidth="3"
-                    />
-                    <path
-                        d="M122 114h46l7 39h-59Z"
-                        fill="#293d58"
-                        stroke="#d4b89a"
-                        strokeWidth="3"
-                    />
-                    <path
-                        d="M145 115v37m-34 17h70"
-                        stroke="#d4b89a"
-                        strokeWidth="3"
-                    />
-                    <path
-                        d="M118 195v8h56v-8m-34-39v35"
-                        stroke="#41546c"
-                        strokeWidth="4"
-                    />
-                    <path
-                        d="m94 199 105 5m-110 4 105 6"
-                        stroke="#e0d5b6"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                    />
-                    <text
-                        x="147"
-                        y="185"
-                        textAnchor="middle"
-                        fontFamily="monospace"
-                        fontSize="12"
-                        fill="#f1dcc2"
-                    >
-                        UP WE GO
-                    </text>
-                    <path
-                        d="M131 141v-9q5-8 10 0v9m13 0v-9q5-8 10 0v9"
-                        fill="#d5a984"
-                    />
+                    {/* The gondola climbs the cable as boards are solved. */}
+                    <g className="scene-gondola">
+                        <path d="M144 69v35" stroke="#8596a9" strokeWidth="3" />
+                        <path
+                            d="M118 104h55l14 91h-82Z"
+                            fill="#a94f49"
+                            stroke="#d08c78"
+                            strokeWidth="3"
+                        />
+                        <path
+                            d="M122 114h46l7 39h-59Z"
+                            fill="#293d58"
+                            stroke="#d4b89a"
+                            strokeWidth="3"
+                        />
+                        <path
+                            d="M145 115v37m-34 17h70"
+                            stroke="#d4b89a"
+                            strokeWidth="3"
+                        />
+                        <path
+                            d="M118 195v8h56v-8m-34-39v35"
+                            stroke="#41546c"
+                            strokeWidth="4"
+                        />
+                        <path
+                            d="m94 199 105 5m-110 4 105 6"
+                            stroke="#e0d5b6"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                        />
+                        <text
+                            x="147"
+                            y="185"
+                            textAnchor="middle"
+                            fontFamily="monospace"
+                            fontSize="12"
+                            fill="#f1dcc2"
+                        >
+                            UP WE GO
+                        </text>
+                        <path
+                            d="M131 141v-9q5-8 10 0v9m13 0v-9q5-8 10 0v9"
+                            fill="#d5a984"
+                        />
+                    </g>
                 </svg>
             </>
         )}

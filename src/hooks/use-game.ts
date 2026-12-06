@@ -233,6 +233,7 @@ export const useGame = (mode: 'free-play' | 'daily') => {
     return {
         isLoading,
         restoredCompletedGame,
+        dailyDate: dailyDate.current,
         gameState,
         usedLetters,
         letterBoardStatus,
