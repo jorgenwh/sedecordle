@@ -1,4 +1,4 @@
-import { feedback } from '../../shared/feedback'
+import { feedback } from './feedback'
 import {
     adjusted,
     BOARDS,
@@ -10,7 +10,7 @@ import {
     type DuelView,
     type Move,
     type Progress,
-} from '../../shared/duel'
+} from './duel'
 
 interface Player extends Progress {
     uid: string
@@ -224,7 +224,7 @@ const progress = (p: Player): Progress => ({
     rematch: p.rematch,
 })
 
-// Explicit allowlist. No answer, opponent word, or UID in a live view.
+// Only show opponent words and answers in the results screen.
 export const project = (room: Room, index: number): DuelView => {
     const me = room.players[index]
     const other = room.players[1 - index]

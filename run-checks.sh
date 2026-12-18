@@ -17,9 +17,6 @@ if [ ! -d "node_modules" ]; then
     fi
 fi
 
-if [ ! -d "functions/node_modules" ]; then
-    npm ci --prefix functions || exit 1
-fi
 npm test || exit 1
 
 # Check formatting (without auto-fix, matching CI)

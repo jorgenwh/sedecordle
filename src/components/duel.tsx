@@ -64,9 +64,13 @@ const Lobby = ({
                     value={name}
                     maxLength={20}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter a name"
+                    placeholder="Enter a nickname"
                 />
             </label>
+            <p className={muted}>
+                Use a nickname. Anyone with the room link can inspect both
+                players’ names and guesses.
+            </p>
             {invite ? (
                 <>
                     <button

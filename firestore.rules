@@ -2,9 +2,86 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the function writes views. Rooms and the queue have no client access.
-    match /duelViews/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+    // Clients can read a single room by its random ID. No collection queries.
+    function validId(id) {
+      return id is string && id.matches('[a-f0-9]{32}');
+    }
+    function roomPath(id) {
+      return /databases/$(database)/documents/duels/$(id);
+    }
+    function available(d) {
+      return d.kind == 'public' && d.host != '' && d.guest == null
+        && request.time < d.at + duration.value(30, 's')
+        && request.time < d.opened + duration.value(10, 'm');
+    }
+    match /duelQueue/open {
+      function newListing() {
+        let id = request.resource.data.id;
+        return request.resource.data.keys().hasOnly(['id', 'opened']) && validId(id)
+          && request.resource.data.opened == request.time
+          && !exists(roomPath(id)) && available(getAfter(roomPath(id)).data);
+      }
+      function stale() {
+        let path = roomPath(resource.data.id);
+        return !exists(path) || !available(get(path).data);
+      }
+      allow get: if true;
+      allow create: if newListing();
+      allow update: if stale() && newListing();
+      allow delete: if !available(getAfter(roomPath(resource.data.id)).data);
+    }
+
+    match /duels/{id} {
+      function validName(name) {
+        return name is string && name.size() > 0 && name.size() <= 20;
+      }
+      function key(value) {
+        return value is string && value.matches('[a-f0-9]{64}');
+      }
+      function createRoom(d) {
+        return validId(id) && d.keys().hasOnly([
+          'name', 'kind', 'opened', 'at', 'host', 'guest', 'proof', 'room'
+        ]) && validName(d.name) && d.kind in ['private', 'public']
+          && d.opened == request.time && d.at == request.time
+          && key(d.host) && d.guest == null && d.proof == '' && d.room == {};
+      }
+      // Each move reveals the previous single-use secret and commits to the
+      // hash of the next one. The other seat and all past moves are immutable.
+      function move(before, after, event) {
+        let seat = event.seat;
+        return seat in ['host', 'guest']
+          && after.diff(before).affectedKeys().hasOnly(['room', 'at', 'proof', seat])
+          && (event.action == 'leave' ? after[seat] == '' : key(after[seat]))
+          && (event.action == 'join'
+            ? (seat == 'guest' && before.guest == null && before.host != ''
+              && request.time < before.at + duration.value(30, 's')
+              && request.time < before.opened + duration.value(10, 'm')
+              && after.proof == '' && validName(event.name)
+              && event.keys().hasOnly(['action', 'name', 'at', 'seat']))
+            : (key(after.proof) && hashing.sha256(after.proof).toHexString().lower() == before[seat]
+              && after[seat] != before[seat] && event.round is int && event.round > 0
+              && (event.action == 'guess'
+                ? (event.keys().hasOnly(['action', 'at', 'seat', 'round', 'word', 'index'])
+                  && event.index is int && event.index >= 0 && event.index < 21
+                  && event.word is string && event.word.matches('[A-Z]{5}'))
+                : (event.keys().hasOnly(['action', 'at', 'seat', 'round'])
+                  && event.action in ['ready', 'rematch', 'sync', 'leave']))));
+      }
+      function append(before, after) {
+        let next = 'm' + string(before.room.size());
+        return before.room.size() < 500 && after.at == request.time
+          && after.room.size() == before.room.size() + 1
+          && after.room.diff(before.room).affectedKeys().hasOnly([next])
+          && after.room[next].at == request.time
+          && move(before, after, after.room[next]);
+      }
+      function recent() {
+        return request.time < resource.data.opened + duration.value(24, 'h');
+      }
+      allow get: if validId(id) && (resource == null || recent());
+      allow create: if createRoom(request.resource.data);
+      allow update: if recent() && append(resource.data, request.resource.data);
+      allow delete: if !recent() || (resource.data.host == '' && resource.data.guest in [null, '']);
     }
 
     // Leaderboard collection rules

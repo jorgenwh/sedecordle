@@ -4,7 +4,6 @@ export const ROUND_MS = 600_000
 export const BONUS_MS = 60_000
 export const GRACE_MS = 30_000
 export const COUNTDOWN_MS = 3_000
-export const REGION = 'us-central1'
 
 export interface Progress {
     name: string
@@ -49,10 +48,6 @@ export type Entry = {
 export type Move =
     | { action: 'ready' | 'sync' | 'leave' | 'rematch' }
     | { action: 'guess'; word: string; index: number }
-export type Command =
-    | Entry
-    | (Move & { id: string; round: number })
-    | { action: 'open' }
 
 export const bonus = (p: Progress) => (LIMIT - p.attempts) * BONUS_MS
 export const adjusted = (p: Progress) => p.reachedMs - bonus(p)
