@@ -2,6 +2,11 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Only the function writes views. Rooms and the queue have no client access.
+    match /duelViews/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Leaderboard collection rules
     match /leaderboard/{document} {
       // Anyone can read the leaderboard

@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import { getAnalytics } from 'firebase/analytics'
 
 const firebaseConfig = {
@@ -12,6 +12,18 @@ const firebaseConfig = {
     measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 }
 
-const app = initializeApp(firebaseConfig)
+export const emulate =
+    import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true'
+export const app = initializeApp(
+    emulate
+        ? {
+              projectId: 'demo-superwordle',
+              apiKey: 'demo-api-key',
+              appId: 'demo-app',
+              authDomain: 'demo-superwordle.firebaseapp.com',
+          }
+        : firebaseConfig,
+)
 export const db = getFirestore(app)
-export const analytics = getAnalytics(app)
+if (emulate) connectFirestoreEmulator(db, '127.0.0.1', 8080)
+export const analytics = emulate ? null : getAnalytics(app)
