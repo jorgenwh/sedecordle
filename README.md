@@ -22,58 +22,55 @@ Use Node.js 22 and Java 21. In one terminal, run the following commands.
 
 ```sh
 npm ci
-npm ci --prefix functions
 npm run emulators
 ```
 
 In a second terminal, run `VITE_USE_EMULATORS=true npm run dev`. This uses
 the local `demo-superwordle` project. Open the site in two browser profiles.
-Tabs in the same profile share an anonymous Firebase user. After changes to
-`functions/src` or `shared`, run `npm --prefix functions run build`.
 
 Run `./run-checks.sh` for unit tests, formatting, lint and the web build.
-Stop the local emulators before running `npm run test:emulators`. This test
-starts a clean set of emulators and checks access rules, private matches,
+Stop the local emulator before running `npm run test:emulators`. This command
+starts a clean Firestore emulator and checks access rules, private matches,
 concurrent guesses, public matchmaking and rematches.
 
-### Server and storage
+### How matches work
 
-- The `duel` callable function validates each command. Firestore transactions
-  update the room and each player's view together. A guess must match the
-  current room, round and guess count. Retries cannot spend a second guess.
-- Only the server can access `duels` and `duelQueue`. A single queue document
-  points to the waiting public room. This suits a small player pool. Monitor
-  transaction retries if many players search at once.
-- Each player listens to their own `duelViews/{uid}` document. It contains
-  tile feedback and the opponent's progress. The server reveals the answers
-  and both guess lists when the match ends. Solo scores stay separate.
-- Each browser contacts the server about every eight seconds. After 30 seconds
-  without contact, an active player loses. A hidden tab can lose contact.
-  The next command resolves expired deadlines using server time, even if both
-  players have gone offline. A rematch requires both players within two minutes.
-- Firestore TTL marks room and view documents for deletion after one day.
-  Deletion can occur later. Game deadlines do not depend on deletion.
+Firebase Hosting serves the game. The Spark plan supports this version.
+It uses Firestore listeners and transactions. It needs no Cloud Functions,
+sign-in, separate WebSocket server or billing account.
+
+- `duelQueue/open` points to one waiting public room. A transaction creates
+  a listing or fills the vacant seat and removes the listing. Private rooms
+  use a random link with the format `#duel=<id>`.
+- Each tab stores its seat secret in session storage. Reload the same tab
+  to reconnect. Each move uses a single-use proof. Firestore rules check
+  the proof and the server timestamp and prevent changes to past moves.
+- Each browser replays the events in `duels/{id}` in order. The room ID
+  and start event determine the puzzle. Both browsers use the same word
+  list and scoring rules. A late or duplicate guess does not count.
+- Keep the tab active. Each browser sends an update every 10 to 12 seconds.
+  An active player loses after 30 seconds without contact. Players have two
+  minutes to agree to a rematch. The app stops offering rematches before
+  the room reaches the limit of 500 events.
+- Use nicknames. Anyone with a room ID can read the names and guesses and
+  derive the answers. The game displays the other guesses only at the end.
+  Use this mode for casual play. It does not submit leaderboard scores.
+- The last player to leave deletes the room. Access to abandoned rooms
+  expires after 24 hours. The free plan has no automatic deletion. Monitor
+  stored rooms and the Firestore read, write and bandwidth quotas. All
+  modes share the same database. Unauthenticated traffic can use the quota.
 
 ### Enable 1v1 in production
 
-1. Confirm the Firebase project, enable billing on the Blaze plan and enable
-   **Anonymous** sign-in in Firebase Authentication. Firestore for
-   `sedecordle-cddbe` uses `nam5`. The function uses `us-central1`. For a
-   different database, check `REGION` in `shared/duel.ts` before deployment.
-2. Install both sets of dependencies as above. Run `npm run deploy:duels`
-   to deploy the function, Firestore rules, indexes and TTL settings. The
-   function uses the same word files as solo play. Repeat this step for
-   server, rule or shared logic changes before publishing the web build.
-3. Set the GitHub Actions repository variable `VITE_ENABLE_DUELS` to `true`
-   for the next Hosting build. The main branch workflow publishes only the
-   web app. To hide 1v1, clear the variable and rebuild. This leaves the
-   backend running.
-4. Monitor function invocations, Firestore operations and billing. Anonymous
-   sign-in identifies a browser. It cannot prevent automated play. Consider
-   Firebase App Check before a large public rollout.
-
-Firebase Hosting serves the existing app. Invite links use `#duel=<id>`.
-Firestore listeners deliver updates without a separate WebSocket server.
+1. Compare the deployed Firestore rules and indexes with the local files.
+   Preserve unrelated leaderboard settings. Apply the multiplayer rules
+   before publishing the web app. Use `npm run deploy:duels` only if the
+   local rules include all production rules. Exclude `duels.room` from
+   indexing as shown in `firestore.indexes.json`.
+2. Set the GitHub Actions repository variable `VITE_ENABLE_DUELS` to `true`.
+   The main branch workflow publishes the web app. Clear the variable and
+   rebuild to hide the menu and disable invite links. This does not change
+   Firestore permissions.
 
 ## Themes
 

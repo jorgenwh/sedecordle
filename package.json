@@ -8,14 +8,14 @@
         "build": "tsc && vite build",
         "preview": "vite preview",
         "deploy": "npm run build && firebase deploy --only hosting,firestore",
-        "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"{shared,functions/src,functions/test}/**/*.ts\"",
-        "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"{shared,functions/src,functions/test}/**/*.ts\"",
-        "lint": "eslint src shared functions/src functions/test --ext ts,tsx",
-        "lint:fix": "eslint src shared functions/src functions/test --ext ts,tsx --fix",
-        "deploy:duels": "firebase deploy --only firestore,functions:duel",
-        "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-superwordle --only auth,functions,firestore",
-        "test": "npm --prefix functions test",
-        "test:emulators": "npm --prefix functions run build && firebase emulators:exec --project demo-superwordle --only auth,functions,firestore \"node --test functions/lib/functions/test/emulators.js\""
+        "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"{shared,test}/**/*.ts\"",
+        "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"{shared,test}/**/*.ts\"",
+        "lint": "eslint src shared test --ext ts,tsx",
+        "lint:fix": "eslint src shared test --ext ts,tsx --fix",
+        "deploy:duels": "firebase deploy --only firestore:rules",
+        "emulators": "firebase emulators:start --project demo-superwordle --only firestore",
+        "test": "tsx --test test/*.test.ts",
+        "test:emulators": "firebase emulators:exec --project demo-superwordle --only firestore \"tsx --test test/emulators.ts\""
     },
     "dependencies": {
         "firebase": "^10.7.1",
@@ -24,6 +24,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.36.0",
+        "@types/node": "^22.20.8",
         "@types/react": "^18.2.45",
         "@types/react-dom": "^18.2.18",
         "@typescript-eslint/eslint-plugin": "^8.44.1",
@@ -37,6 +38,7 @@
         "postcss": "^8.4.32",
         "prettier": "^3.6.2",
         "tailwindcss": "^3.4.0",
+        "tsx": "^4.23.16",
         "typescript": "^5.3.3",
         "vite": "^5.0.10"
     }

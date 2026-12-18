@@ -31,4 +31,3 @@ firebase-debug.log
 .env
 .env.local
 .env.*.local
-functions/lib/

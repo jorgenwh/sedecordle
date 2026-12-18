@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
-import { feedback } from '../../shared/feedback'
-import { adjusted, BOARDS, GRACE_MS, LIMIT, ROUND_MS } from '../../shared/duel'
+import { feedback } from '../shared/feedback'
+import { adjusted, BOARDS, GRACE_MS, LIMIT, ROUND_MS } from '../shared/duel'
 import {
     createRoom,
     join,
@@ -10,8 +10,16 @@ import {
     settle,
     compare,
     type Room,
-} from '../src/game'
-import { dictionary, draw } from '../src/words'
+} from '../shared/game'
+import { readFileSync } from 'node:fs'
+import { puzzleForSeed } from '../shared/puzzle'
+
+const answers = readFileSync('src/data/wordle_words_la.txt', 'utf8')
+    .trim()
+    .toUpperCase()
+    .split(/\s+/)
+const dictionary = new Set(answers)
+const draw = () => puzzleForSeed(answers, 123)
 
 const puzzle = draw()
 const miss = [...dictionary].find((word) => !puzzle.includes(word))!

@@ -43,11 +43,13 @@ export const DuelGame = ({ theme, view, other, session }: Props) => {
     const { now, send, busy, error, reconnecting } = session
     const [invalid, setInvalid] = useState(false)
     const [draft, setDraft] = useState({ word: '', index: me.attempts })
-    const currentGuess = draft.index === me.attempts ? draft.word : ''
+    // The opponent can see our move before our own listener catches up.
+    // Start collecting the next word immediately, keyed to its guess number.
+    const currentGuess = draft.index >= me.attempts ? draft.word : ''
     const update = (word: string) => {
         setInvalid(false)
         session.clearError()
-        setDraft({ word, index: me.attempts })
+        setDraft({ word, index: Math.max(draft.index, me.attempts) })
     }
     const solvedBoards = useMemo(() => new Set(me.solved), [me.solved])
     const statuses = useMemo(() => statusesForRows(rows), [rows])
@@ -58,7 +60,14 @@ export const DuelGame = ({ theme, view, other, session }: Props) => {
         () => {
             if (busy || currentGuess.length !== 5) return
             if (!isValidWord(currentGuess)) return setInvalid(true)
-            send({ action: 'guess', word: currentGuess, index: me.attempts })
+            setDraft({ word: '', index: me.attempts + 1 })
+            send({
+                action: 'guess',
+                word: currentGuess,
+                index: me.attempts,
+            }).then((ok) => {
+                if (!ok) setDraft({ word: currentGuess, index: me.attempts })
+            })
         },
         () => update(currentGuess.slice(0, -1)),
         (letter) => update((currentGuess + letter).slice(0, 5)),
