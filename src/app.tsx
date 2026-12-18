@@ -1,4 +1,12 @@
-import { useState, useEffect, type CSSProperties, type ReactNode } from 'react'
+import {
+    lazy,
+    Suspense,
+    useState,
+    useEffect,
+    type CSSProperties,
+    type ReactNode,
+} from 'react'
+import { emulate } from './config/firebase'
 import LoadingScreen from './components/loading-screen'
 import GameBoard from './components/game-board'
 import Keyboard from './components/keyboard'
@@ -15,11 +23,19 @@ import { useGame } from './hooks/use-game'
 import { useKeyboardHandler } from './hooks/use-keyboard-handler'
 import { themes, getSeasonalTheme, type Theme } from './themes'
 
+const Duel = lazy(() => import('./components/duel'))
+const duelsEnabled = emulate || import.meta.env.VITE_ENABLE_DUELS === 'true'
+
 const themeStorageKey = 'superwordle:theme:v1'
 const helpStorageKey = 'superwordle:how-to-play:v1'
 
 export function App() {
-    const [mode, setMode] = useState<'daily' | 'free-play' | null>(null)
+    const [mode, setMode] = useState<'daily' | 'free-play' | 'duel' | null>(
+        () =>
+            duelsEnabled && /^#duel(?:=|$)/.test(window.location.hash)
+                ? 'duel'
+                : null,
+    )
     const [showHelp, setShowHelp] = useState(false)
     const [selectedTheme, setSelectedTheme] = useState(() => {
         try {
@@ -97,6 +113,23 @@ export function App() {
     }
 
     const helpModal = showHelp && <HowToPlayModal onClose={closeHelp} />
+
+    if (mode === 'duel')
+        return (
+            <Suspense fallback={<LoadingScreen theme={theme} />}>
+                <Duel
+                    theme={theme}
+                    onExit={() => {
+                        history.replaceState(
+                            null,
+                            '',
+                            location.pathname + location.search,
+                        )
+                        setMode(null)
+                    }}
+                />
+            </Suspense>
+        )
 
     if (mode)
         return (
@@ -180,6 +213,23 @@ export function App() {
                             Unlimited games with a leaderboard
                         </span>
                     </button>
+                    {duelsEnabled && (
+                        <button
+                            onClick={() => {
+                                history.replaceState(null, '', '#duel')
+                                setMode('duel')
+                            }}
+                            className="col-span-2 flex items-center justify-center gap-5 rounded-2xl border border-game-line bg-game-surface/80 px-4 py-6 transition-colors hover:border-game-accent hover:bg-game-surface"
+                        >
+                            <span className="text-3xl font-semibold tracking-tight">
+                                <span className="text-game-correct">1</span>v
+                                <span className="text-game-present">1</span>
+                            </span>
+                            <span className="text-sm text-game-muted">
+                                Find an opponent or invite a friend
+                            </span>
+                        </button>
+                    )}
                 </div>
                 <p className="mx-auto mt-6 max-w-xl text-center text-sm text-game-muted">
                     Each guess counts for all 16 boards. Green letters are in

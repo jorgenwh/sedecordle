@@ -1,0 +1,21 @@
+{
+    "name": "superwordle-functions",
+    "private": true,
+    "main": "lib/functions/src/index.js",
+    "engines": {
+        "node": "22"
+    },
+    "scripts": {
+        "build": "tsc && cp ../src/data/wordle_words_*.txt lib/",
+        "test": "npm run build && node --test lib/functions/test/*.test.js",
+        "gcp-build": ""
+    },
+    "dependencies": {
+        "firebase-admin": "^13.10.0",
+        "firebase-functions": "^6.6.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.9.3"
+    }
+}

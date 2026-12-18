@@ -9,6 +9,7 @@ import {
     Timestamp,
     where,
 } from 'firebase/firestore'
+import { BONUS_MS } from '../../shared/duel'
 import { db } from '../config/firebase'
 import { Score, ScoreInput, ScoreStanding } from '../types/game'
 
@@ -17,7 +18,7 @@ const LEADERBOARD_COLLECTION = 'leaderboard'
 // Higher score = better. Cost is seconds plus SECONDS_PER_GUESS per guess, so
 // saving one guess is worth 60 seconds. Dividing SCORE_SCALE by cost keeps the
 // score positive no matter how long a game takes.
-const SECONDS_PER_GUESS = 60
+const SECONDS_PER_GUESS = BONUS_MS / 1000
 // Each unsolved board adds 30 minutes, so a loss in 10 minutes still ranks
 // below a full solve in 30 minutes.
 const SECONDS_PER_UNSOLVED_BOARD = 30 * 60

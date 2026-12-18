@@ -4,10 +4,39 @@
       "collectionGroup": "leaderboard",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "attempts", "order": "ASCENDING" },
-        { "fieldPath": "timeSeconds", "order": "ASCENDING" }
+        {
+          "fieldPath": "attempts",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "timeSeconds",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "duelViews",
+      "fieldPath": "view",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "duelViews",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "duels",
+      "fieldPath": "room",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "duels",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
 }
