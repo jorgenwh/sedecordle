@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { getDailyWords, getRandomWords, isValidWord } from '../utils/words'
+import { getDailyWords, getSeededWords, isValidWord } from '../utils/words'
 import { GameState, UsedLetterStatus, LetterBoardStatus } from '../types/game'
 import { loadDailyProgress, saveDailyProgress } from '../utils/daily-progress'
 import { getLetterStatuses } from '../utils/letter-status'
@@ -9,6 +9,9 @@ export const useGame = (mode: 'free-play' | 'daily') => {
     const [isLoading, setIsLoading] = useState(true)
     const [restoredCompletedGame, setRestoredCompletedGame] = useState(false)
     const dailyDate = useRef<string | null>(null)
+    const [puzzleSeed, setPuzzleSeed] = useState(0)
+    // True when the puzzle came from a link that another player shared.
+    const [isChallenge, setIsChallenge] = useState(false)
     const [gameState, setGameState] = useState<GameState>({
         targetWords: [],
         guesses: [],
@@ -99,15 +102,17 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         }
     }, [mode, isLoading])
 
-    const initializeGame = async () => {
+    const initializeGame = async (challengeSeed: number | null = null) => {
         const date = new Date()
         const dateKey = date.toISOString().slice(0, 10)
         setIsLoading(true)
         await new Promise((resolve) => setTimeout(resolve, 500))
 
         const saved = mode === 'daily' ? loadDailyProgress(dateKey) : null
+        const seed =
+            challengeSeed ?? crypto.getRandomValues(new Uint32Array(1))[0]
         const words =
-            mode === 'daily' ? getDailyWords(date) : getRandomWords(16)
+            mode === 'daily' ? getDailyWords(date) : getSeededWords(seed)
         const nextState: GameState = saved ?? {
             targetWords: words,
             guesses: [],
@@ -123,6 +128,8 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         )
 
         dailyDate.current = dateKey
+        setPuzzleSeed(seed)
+        setIsChallenge(challengeSeed !== null)
         pausedAt.current = document.hidden ? Date.now() : null
         setGameState(nextState)
         setUsedLetters(letters.usedLetters)
@@ -169,7 +176,10 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         const allSolved = newSolvedBoards.size === 16
         const gameOver = allSolved || newGuesses.length >= 21
 
-        if (newGuesses.length === 1) trackEvent('game_start', { mode })
+        if (newGuesses.length === 1) {
+            trackEvent('game_start', { mode })
+            if (isChallenge) trackEvent('challenge_start', { mode })
+        }
         if (gameOver) {
             trackEvent('game_end', {
                 mode,
@@ -209,7 +219,7 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         }
 
         return true
-    }, [gameState, isLoading, mode])
+    }, [gameState, isLoading, mode, isChallenge])
 
     const updateCurrentGuess = useCallback((newGuess: string) => {
         setGameState((prev) => ({
@@ -245,6 +255,8 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         isLoading,
         restoredCompletedGame,
         dailyDate: dailyDate.current,
+        puzzleSeed,
+        isChallenge,
         gameState,
         usedLetters,
         letterBoardStatus,

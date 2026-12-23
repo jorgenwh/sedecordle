@@ -21,7 +21,8 @@ import { HowToPlayModal } from './components/how-to-play-modal'
 import { SolveBurst } from './components/solve-burst'
 import { useGame } from './hooks/use-game'
 import { useKeyboardHandler } from './hooks/use-keyboard-handler'
-import { getDailyStreak } from './utils/daily-progress'
+import { getDailyStreak, isDailyFinished } from './utils/daily-progress'
+import { clearPlayLink, getPlayLink, parsePlayLink } from './utils/play-link'
 import { themes, getSeasonalTheme, type Theme } from './themes'
 
 const Duel = lazy(() => import('./components/duel'))
@@ -30,14 +31,29 @@ const duelsEnabled = emulate || import.meta.env.VITE_ENABLE_DUELS === 'true'
 const themeStorageKey = 'superwordle:theme:v1'
 const helpStorageKey = 'superwordle:how-to-play:v1'
 
+// New players get the rules the first time they start a game.
+const needsHelp = () => {
+    try {
+        return !localStorage.getItem(helpStorageKey)
+    } catch {
+        // Storage is blocked, so do not show the rules on each start.
+        return false
+    }
+}
+
 export function App() {
+    const [playLink, setPlayLink] = useState(() =>
+        parsePlayLink(window.location.hash),
+    )
     const [mode, setMode] = useState<'daily' | 'free-play' | 'duel' | null>(
         () =>
             duelsEnabled && /^#duel(?:=|$)/.test(window.location.hash)
                 ? 'duel'
-                : null,
+                : (playLink?.mode ?? null),
     )
-    const [showHelp, setShowHelp] = useState(false)
+    const [showHelp, setShowHelp] = useState(
+        () => playLink !== null && needsHelp(),
+    )
     const [selectedTheme, setSelectedTheme] = useState(() => {
         try {
             const savedId = localStorage.getItem(themeStorageKey)
@@ -94,14 +110,9 @@ export function App() {
         }
     }
 
-    // New players get the rules the first time they start a game.
     const startGame = (nextMode: 'daily' | 'free-play') => {
         setMode(nextMode)
-        try {
-            if (!localStorage.getItem(helpStorageKey)) setShowHelp(true)
-        } catch {
-            // Storage is blocked, so do not show the rules on each start.
-        }
+        if (needsHelp()) setShowHelp(true)
     }
 
     const closeHelp = () => {
@@ -137,10 +148,17 @@ export function App() {
         return (
             <Game
                 mode={mode}
+                challengeSeed={
+                    playLink?.mode === 'free-play' ? playLink.seed : null
+                }
                 theme={theme}
                 selectedTheme={selectedTheme}
                 onThemeChange={changeTheme}
-                onBackToMenu={() => setMode(null)}
+                onBackToMenu={() => {
+                    clearPlayLink()
+                    setPlayLink(null)
+                    setMode(null)
+                }}
                 onShowHelp={() => setShowHelp(true)}
                 helpModal={helpModal}
             />
@@ -193,7 +211,9 @@ export function App() {
                         </span>
                         {streak > 0 && (
                             <span className="mt-3 rounded-full bg-game-present/15 px-3 py-1 text-xs font-semibold text-game-text">
-                                {streak}-day streak
+                                {isDailyFinished()
+                                    ? `${streak}-day streak`
+                                    : `Play today to keep your ${streak}-day streak`}
                             </span>
                         )}
                     </button>
@@ -282,6 +302,7 @@ const HelpIcon = () => (
 
 const Game = ({
     mode,
+    challengeSeed,
     theme,
     selectedTheme,
     onThemeChange,
@@ -290,6 +311,7 @@ const Game = ({
     helpModal,
 }: {
     mode: 'free-play' | 'daily'
+    challengeSeed: number | null
     theme: Theme
     selectedTheme: Theme
     onThemeChange: (theme: Theme) => void
@@ -308,6 +330,8 @@ const Game = ({
         isLoading,
         restoredCompletedGame,
         dailyDate,
+        puzzleSeed,
+        isChallenge,
         gameState,
         usedLetters,
         letterBoardStatus,
@@ -321,7 +345,7 @@ const Game = ({
     } = useGame(mode)
 
     useEffect(() => {
-        initializeGame()
+        initializeGame(challengeSeed)
     }, [])
 
     useEffect(() => {
@@ -345,6 +369,7 @@ const Game = ({
         setShowNewGame(false)
         setShowLeaderboard(false)
         setShowSaveScore(false)
+        clearPlayLink()
         await initializeGame()
         setHasPromptedSave(false)
         setHasSavedScore(false)
@@ -468,7 +493,11 @@ const Game = ({
                     </div>
                 </header>
                 <GameMessage
-                    message={message}
+                    message={
+                        isChallenge && gameState.guesses.length === 0
+                            ? 'A friend shared this puzzle with you. Can you beat their score?'
+                            : message
+                    }
                     onShowResult={
                         gameState.gameStatus !== 'playing'
                             ? () => setShowSaveScore(true)
@@ -506,8 +535,10 @@ const Game = ({
             <SaveScoreModal
                 mode={mode}
                 dailyDate={dailyDate}
+                shareUrl={getPlayLink(mode, puzzleSeed)}
                 canSave={
                     mode === 'free-play' &&
+                    !isChallenge &&
                     gameState.gameStatus === 'won' &&
                     !hasSavedScore
                 }
