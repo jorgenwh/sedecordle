@@ -21,12 +21,6 @@ const initializeWords = () => {
     }
 }
 
-export const getRandomWords = (count: number): string[] => {
-    initializeWords()
-    const shuffled = [...ANSWER_WORDS].sort(() => Math.random() - 0.5)
-    return shuffled.slice(0, count)
-}
-
 export const getDailyWords = (date = new Date()): string[] => {
     initializeWords()
 
@@ -34,7 +28,7 @@ export const getDailyWords = (date = new Date()): string[] => {
     return puzzleForSeed(ANSWER_WORDS, Math.floor(date.getTime() / 86_400_000))
 }
 
-export const getMatchWords = (seed: number) => {
+export const getSeededWords = (seed: number) => {
     initializeWords()
     return puzzleForSeed(ANSWER_WORDS, seed)
 }

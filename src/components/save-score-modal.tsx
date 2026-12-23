@@ -13,7 +13,9 @@ interface SaveScoreModalProps {
     mode: 'free-play' | 'daily'
     // UTC date of the daily puzzle, such as 2026-12-06.
     dailyDate: string | null
-    // False for daily games, lost games and games that are already saved.
+    shareUrl: string
+    // False for daily games, challenges, lost games and games that are already
+    // saved.
     canSave: boolean
     isOpen: boolean
     onClose: () => void
@@ -25,6 +27,7 @@ interface SaveScoreModalProps {
 export const SaveScoreModal = ({
     mode,
     dailyDate,
+    shareUrl,
     canSave,
     isOpen,
     onClose,
@@ -141,7 +144,10 @@ export const SaveScoreModal = ({
                 '',
                 grid,
                 '',
-                'https://superwordle.com',
+                mode === 'daily'
+                    ? 'Play the same puzzle today:'
+                    : 'Can you beat me? Play the same 16 words:',
+                shareUrl,
             ].join('\n')
             if (navigator.share) {
                 await navigator.share({ text })

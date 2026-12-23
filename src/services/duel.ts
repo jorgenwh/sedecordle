@@ -1,8 +1,8 @@
 import { db } from '../config/firebase'
-import { getMatchWords, isValidWord } from '../utils/words'
+import { getSeededWords, isValidWord } from '../utils/words'
 import { matchStore, type Seat } from './match-store'
 
-export const matches = matchStore(db, getMatchWords, isValidWord)
+export const matches = matchStore(db, getSeededWords, isValidWord)
 const storageKey = 'superwordle:seat:v1'
 
 export const resumeSeat = (): Seat | null => {

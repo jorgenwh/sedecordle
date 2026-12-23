@@ -104,18 +104,17 @@ export const saveDailyProgress = (
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+export const isDailyFinished = (now = Date.now()) => {
+    const progress = loadDailyProgress(new Date(now).toISOString().slice(0, 10))
+    return progress !== null && progress.gameStatus !== 'playing'
+}
+
 // Counts consecutive finished daily puzzles, won or lost. A streak stays alive
 // until the end of the next UTC day, so today's puzzle can still be open.
 export const getDailyStreak = (now = Date.now()) => {
-    const isFinished = (time: number) => {
-        const date = new Date(time).toISOString().slice(0, 10)
-        const progress = loadDailyProgress(date)
-        return progress !== null && progress.gameStatus !== 'playing'
-    }
-
     let streak = 0
-    let day = isFinished(now) ? now : now - DAY_MS
-    while (isFinished(day)) {
+    let day = isDailyFinished(now) ? now : now - DAY_MS
+    while (isDailyFinished(day)) {
         streak++
         day -= DAY_MS
     }
