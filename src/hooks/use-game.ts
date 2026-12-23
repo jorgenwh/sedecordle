@@ -3,6 +3,7 @@ import { getDailyWords, getRandomWords, isValidWord } from '../utils/words'
 import { GameState, UsedLetterStatus, LetterBoardStatus } from '../types/game'
 import { loadDailyProgress, saveDailyProgress } from '../utils/daily-progress'
 import { getLetterStatuses } from '../utils/letter-status'
+import { trackEvent } from '../services/analytics'
 
 export const useGame = (mode: 'free-play' | 'daily') => {
     const [isLoading, setIsLoading] = useState(true)
@@ -168,6 +169,16 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         const allSolved = newSolvedBoards.size === 16
         const gameOver = allSolved || newGuesses.length >= 21
 
+        if (newGuesses.length === 1) trackEvent('game_start', { mode })
+        if (gameOver) {
+            trackEvent('game_end', {
+                mode,
+                result: allSolved ? 'won' : 'lost',
+                solved_boards: newSolvedBoards.size,
+                guesses: newGuesses.length,
+            })
+        }
+
         setGameState({
             ...gameState,
             guesses: newGuesses,
@@ -198,7 +209,7 @@ export const useGame = (mode: 'free-play' | 'daily') => {
         }
 
         return true
-    }, [gameState, isLoading])
+    }, [gameState, isLoading, mode])
 
     const updateCurrentGuess = useCallback((newGuess: string) => {
         setGameState((prev) => ({

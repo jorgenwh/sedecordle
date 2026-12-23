@@ -21,6 +21,7 @@ import { HowToPlayModal } from './components/how-to-play-modal'
 import { SolveBurst } from './components/solve-burst'
 import { useGame } from './hooks/use-game'
 import { useKeyboardHandler } from './hooks/use-keyboard-handler'
+import { getDailyStreak } from './utils/daily-progress'
 import { themes, getSeasonalTheme, type Theme } from './themes'
 
 const Duel = lazy(() => import('./components/duel'))
@@ -112,6 +113,7 @@ export function App() {
         }
     }
 
+    const streak = mode === null ? getDailyStreak() : 0
     const helpModal = showHelp && <HowToPlayModal onClose={closeHelp} />
 
     if (mode === 'duel')
@@ -189,6 +191,11 @@ export function App() {
                         <span className="mt-2 text-center text-xs text-game-muted sm:text-sm">
                             One puzzle each day, the same for all players
                         </span>
+                        {streak > 0 && (
+                            <span className="mt-3 rounded-full bg-game-present/15 px-3 py-1 text-xs font-semibold text-game-text">
+                                {streak}-day streak
+                            </span>
+                        )}
                     </button>
                     <button
                         onClick={() => startGame('free-play')}
@@ -243,6 +250,14 @@ export function App() {
                     <HelpIcon />
                     How to play
                 </button>
+                <p className="mt-6 text-center text-sm">
+                    <a
+                        href="/wordle-16-words/"
+                        className="text-game-muted underline underline-offset-4 hover:text-game-text"
+                    >
+                        Strategy guide for 16-word puzzles
+                    </a>
+                </p>
             </div>
             {helpModal}
         </main>

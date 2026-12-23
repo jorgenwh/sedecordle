@@ -4,7 +4,9 @@ import {
     getScoreStanding,
     saveScore,
 } from '../services/leaderboard'
+import { trackEvent } from '../services/analytics'
 import { GameState, ScoreStanding } from '../types/game'
+import { getDailyStreak } from '../utils/daily-progress'
 import { getIqComment, getLossComment } from '../utils/iq-comments'
 
 interface SaveScoreModalProps {
@@ -109,6 +111,7 @@ export const SaveScoreModal = ({
     const score = computeScore({ attempts, timeSeconds, unsolvedBoards })
     const minutes = Math.floor(timeSeconds / 60)
     const seconds = timeSeconds % 60
+    const streak = mode === 'daily' ? getDailyStreak() : 0
 
     const handleShare = async () => {
         setIsSharing(true)
@@ -128,6 +131,7 @@ export const SaveScoreModal = ({
                 `Guesses: ${gameState.guesses.length}/21 · Solved: ${gameState.solvedBoards.size}/${gameState.targetWords.length}`,
                 `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`,
                 `Score: ${score}`,
+                ...(streak > 1 ? [`Streak: ${streak} days`] : []),
                 ...(standing
                     ? [
                           `Better than: ${Math.floor(standing.percentile * 100)}%`,
@@ -146,6 +150,7 @@ export const SaveScoreModal = ({
                 setShareMessage('Copied to clipboard!')
                 setShareAnimationId((previous) => previous + 1)
             }
+            trackEvent('share_result', { mode })
         } catch (err) {
             if (err instanceof DOMException && err.name === 'AbortError') return
             setError('Failed to share result. Please try again.')
@@ -333,6 +338,16 @@ export const SaveScoreModal = ({
                             className="mb-4 text-sm text-game-danger"
                         >
                             {error}
+                        </p>
+                    )}
+                    {mode === 'daily' && (
+                        <p className="mb-4 text-center text-sm text-game-muted">
+                            {streak > 0 && (
+                                <strong className="font-semibold text-game-text">
+                                    {streak}-day streak.{' '}
+                                </strong>
+                            )}
+                            A new puzzle comes at midnight UTC.
                         </p>
                     )}
                     {canSave && (

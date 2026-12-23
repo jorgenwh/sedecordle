@@ -46,7 +46,21 @@
         </script>
     </head>
     <body>
-        <div id="root"></div>
+        <!-- React replaces this content. It is for crawlers without JavaScript. -->
+        <div id="root">
+            <main class="min-h-dvh px-4 py-12 text-center">
+                <h1 class="text-4xl font-semibold">Superwordle</h1>
+                <p class="mt-4 text-game-muted">
+                    Solve 16 five-letter words at once in 21 guesses. Play the
+                    daily puzzle or unlimited free games.
+                </p>
+                <p class="mt-4">
+                    <a href="/wordle-16-words/" class="underline"
+                        >Strategy guide for 16-word puzzles</a
+                    >
+                </p>
+            </main>
+        </div>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>
